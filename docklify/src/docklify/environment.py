@@ -325,4 +325,20 @@ class EnvironmentBuilder:
             "REDIS_PORT=6379",
             "",
             "# Security",
-            "S
+            "SECRET_KEY=change-me-in-production",
+            "ALLOWED_HOSTS=localhost,127.0.0.1",
+        ]
+        return "\n".join(env_vars)
+    
+    def create_all_environments(self, output_dir: Optional[Path] = None) -> dict[str, str]:
+        """Create Docker Compose files for all environments."""
+        output_dir = output_dir or Path(".")
+        results = {}
+        
+        for env in ["development", "staging", "production"]:
+            filename = f"docker-compose.{env}.yml"
+            filepath = output_dir / filename
+            content = self.create_docker_compose(env=env, output_path=filepath)
+            results[env] = str(filepath)
+        
+        return results
